@@ -37,6 +37,9 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## External Links
 
-The home page DIY section links to the Parole Board of Canada's
-[Official Application Guide and Forms page](https://www.canada.ca/en/parole-board/services/record-suspensions/official-pbc-application-guide-and-forms.html)
-(`src/components/home/diy-section.tsx`). Link to that page, not straight to the guide PDF: the PDF's file name changes with each revision, and old PDF links return 404.
+The home page DIY section (`src/components/home/diy-section.tsx`) links to:
+
+- The Parole Board of Canada's [Record Suspension Application Guide PDF](https://www.canada.ca/content/dam/pbc-clcc/Forms/record-suspension/46-013-PBC-RS.pdf)
+- The [PBC Service Portal](https://www.canada.ca/en/parole-board/services/pbc-service-portal.html), where people can apply online (launched October 1, 2026)
+
+The PBC renames and moves these files, so old links start returning 404. If a link breaks, find the current one on the [Applying for a Record Suspension](https://www.canada.ca/en/parole-board/services/record-suspensions/applying-for-a-record-suspension.html) page.

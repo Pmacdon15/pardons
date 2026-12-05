@@ -39,14 +39,24 @@ export function DIYSection() {
 					</div>
 				</div>
 
-				<Link
-					className="inline-block rounded-full bg-white px-10 py-5 font-bold text-lg text-slate-900 transition-colors hover:bg-slate-200"
-					href="https://www.canada.ca/en/parole-board/services/record-suspensions/official-pbc-application-guide-and-forms.html"
-					rel="noopener noreferrer"
-					target="_blank"
-				>
-					Get the Official Application Guide &amp; Forms
-				</Link>
+				<div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
+					<Link
+						className="inline-block rounded-full bg-white px-10 py-5 font-bold text-lg text-slate-900 transition-colors hover:bg-slate-200"
+						href="https://www.canada.ca/content/dam/pbc-clcc/Forms/record-suspension/46-013-PBC-RS.pdf"
+						rel="noopener noreferrer"
+						target="_blank"
+					>
+						Download PDF Application Guide
+					</Link>
+					<Link
+						className="inline-block rounded-full border-2 border-white px-10 py-5 font-bold text-lg text-white transition-colors hover:bg-white hover:text-slate-900"
+						href="https://www.canada.ca/en/parole-board/services/pbc-service-portal.html"
+						rel="noopener noreferrer"
+						target="_blank"
+					>
+						Apply Online (PBC Portal)
+					</Link>
+				</div>
 			</div>
 		</section>
 	)
