@@ -34,3 +34,9 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## External Links
+
+The home page DIY section links to the Parole Board of Canada's
+[Official Application Guide and Forms page](https://www.canada.ca/en/parole-board/services/record-suspensions/official-pbc-application-guide-and-forms.html)
+(`src/components/home/diy-section.tsx`). Link to that page, not straight to the guide PDF: the PDF's file name changes with each revision, and old PDF links return 404.
