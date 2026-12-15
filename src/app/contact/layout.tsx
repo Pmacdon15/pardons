@@ -5,6 +5,7 @@ export const metadata: Metadata = {
 	title: 'Pardons Are Us | Canadian Record Suspension Assistance',
 	description:
 		'Getting a pardon in Canada is easier than you think. Contact us today for more information',
+	alternates: { canonical: '/contact' },
 }
 
 export default function ContactLayout({ children }: { children: ReactNode }) {

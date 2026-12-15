@@ -18,6 +18,7 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
+	metadataBase: new URL('https://www.pardonsareus.ca'),
 	title: 'Pardons Are Us | Canadian Record Suspension Assistance',
 	description:
 		'Getting a pardon in Canada is easier than you think. Do it yourself for under $300 or get professional help from Pardons Are Us.',
