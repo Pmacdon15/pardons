@@ -16,6 +16,10 @@ export const formSchema = z.object({
 		.string()
 		.min(5, 'Message must be at least 5 characters.')
 		.max(500, 'Message must be at most 500 characters.'),
+
+	// Hidden honeypot field: people never see it, so it stays empty. Bots that
+	// fill every input are dropped quietly on the server.
+	hpot: z.string().max(200).optional(),
 })
 
 export type FormValues = z.infer<typeof formSchema>

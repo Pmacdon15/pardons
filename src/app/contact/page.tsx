@@ -20,9 +20,12 @@ export default function ContactPage(props: PageProps<'/contact'>) {
 					<div className="space-y-6">
 						<div className="rounded-xl border border-slate-200 bg-white p-6">
 							<p className="font-bold text-slate-900">Email Us</p>
-							<p className="cursor-pointer text-primary hover:underline">
+							<a
+								className="text-primary hover:underline"
+								href="mailto:help@notifications.pardonsareus.ca"
+							>
 								help@notifications.pardonsareus.ca
-							</p>
+							</a>
 						</div>
 						<div className="rounded-xl border border-slate-200 bg-white p-6">
 							<p className="font-bold text-slate-900">

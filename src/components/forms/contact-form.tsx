@@ -56,6 +56,7 @@ export function ContactForm({
 			email: '',
 			subject: defaultSubject,
 			message: '',
+			hpot: '',
 		},
 	})
 
@@ -233,6 +234,16 @@ export function ContactForm({
 					</Field>
 				)}
 			/>
+
+			{/* Honeypot: hidden from people and screen readers, left empty */}
+			<div aria-hidden="true" className="sr-only">
+				<input
+					{...form.register('hpot')}
+					autoComplete="off"
+					tabIndex={-1}
+					type="text"
+				/>
+			</div>
 
 			<div className="flex space-x-4">
 				<Button
