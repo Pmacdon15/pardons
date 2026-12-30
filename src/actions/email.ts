@@ -19,13 +19,17 @@ export async function sendEmail(values: z.infer<typeof formSchema>) {
 		email: values.email,
 		subject: values.subject,
 		message: values.message,
+		hpot: values.hpot,
 	})
 
 	if (!validatedFields.success) {
 		throw new Error(`Error sending email: invalid form`)
 	}
 
-	const { name, email, subject, message } = validatedFields.data
+	const { name, email, subject, message, hpot } = validatedFields.data
+
+	// A filled honeypot means a bot: report success but send nothing
+	if (hpot) return
 
 	const html = await render(
 		EmailTemplate({
@@ -58,10 +62,10 @@ export async function sendEmail(values: z.infer<typeof formSchema>) {
 
 	try {
 		const data = await sesClient.send(command)
-		console.log('SES Result: ', data)
-		return data
+		console.log('SES Result: ', data.MessageId)
 	} catch (error) {
+		// Keep the details in the server logs, not in the browser
 		console.error('SES Error: ', error)
-		throw new Error(`Error sending email: ${error instanceof Error ? error.message : JSON.stringify(error)}`)
+		throw new Error('Error sending email')
 	}
 }
