@@ -3,7 +3,6 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 import { useMemo } from 'react'
 import { Label } from '@/components/ui/label'
-import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 
 function FieldSet({ className, ...props }: React.ComponentProps<'fieldset'>) {
@@ -115,7 +114,7 @@ function FieldLabel({
 			className={cn(
 				'group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50',
 				'has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-md has-[>[data-slot=field]]:border [&>*]:data-[slot=field]:p-4',
-				'has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 dark:has-data-[state=checked]:bg-primary/10',
+				'has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5',
 				className,
 			)}
 			data-slot="field-label"
@@ -149,36 +148,6 @@ function FieldDescription({ className, ...props }: React.ComponentProps<'p'>) {
 			data-slot="field-description"
 			{...props}
 		/>
-	)
-}
-
-function FieldSeparator({
-	children,
-	className,
-	...props
-}: React.ComponentProps<'div'> & {
-	children?: React.ReactNode
-}) {
-	return (
-		<div
-			className={cn(
-				'relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2',
-				className,
-			)}
-			data-content={!!children}
-			data-slot="field-separator"
-			{...props}
-		>
-			<Separator className="absolute inset-0 top-1/2" />
-			{children && (
-				<span
-					className="relative mx-auto block w-fit bg-background px-2 text-muted-foreground"
-					data-slot="field-separator-content"
-				>
-					{children}
-				</span>
-			)}
-		</div>
 	)
 }
 
@@ -235,13 +204,12 @@ function FieldError({
 
 export {
 	Field,
-	FieldLabel,
+	FieldContent,
 	FieldDescription,
 	FieldError,
 	FieldGroup,
+	FieldLabel,
 	FieldLegend,
-	FieldSeparator,
 	FieldSet,
-	FieldContent,
 	FieldTitle,
 }
