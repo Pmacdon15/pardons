@@ -1,8 +1,10 @@
 'use server'
 import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses'
-import { render } from '@react-email/render'
 import type z from 'zod'
-import { EmailTemplate } from '@/components/email-templates/contact-email'
+import {
+	getSubjectLabel,
+	renderContactEmail,
+} from '@/components/email-templates/contact-email'
 import { formSchema } from '../zod/schemas'
 
 const sesClient = new SESClient({
@@ -23,7 +25,7 @@ export async function sendEmail(values: z.infer<typeof formSchema>) {
 	})
 
 	if (!validatedFields.success) {
-		throw new Error(`Error sending email: invalid form`)
+		throw new Error('Error sending email: invalid form')
 	}
 
 	const { name, email, subject, message, hpot } = validatedFields.data
@@ -31,14 +33,14 @@ export async function sendEmail(values: z.infer<typeof formSchema>) {
 	// A filled honeypot means a bot: report success but send nothing
 	if (hpot) return
 
-	const html = await render(
-		EmailTemplate({
-			name,
-			email,
-			subject,
-			message,
-		}),
-	)
+	const { html, text } = renderContactEmail({
+		name,
+		email,
+		subject,
+		message,
+	})
+	const subjectLabel = getSubjectLabel(subject)
+	const safeHeaderName = name.replace(/[\r\n]+/g, ' ').trim()
 
 	const command = new SendEmailCommand({
 		Destination: {
@@ -50,10 +52,14 @@ export async function sendEmail(values: z.infer<typeof formSchema>) {
 					Charset: 'UTF-8',
 					Data: html,
 				},
+				Text: {
+					Charset: 'UTF-8',
+					Data: text,
+				},
 			},
 			Subject: {
 				Charset: 'UTF-8',
-				Data: 'Contact Form Filled Out',
+				Data: `[Pardons Are Us] ${subjectLabel} from ${safeHeaderName}`,
 			},
 		},
 		Source: 'Contact Form <pardons@notifications.pardonsareus.ca>',

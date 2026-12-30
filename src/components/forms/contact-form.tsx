@@ -1,9 +1,10 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { useTransition } from 'react'
+import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
+import { sendEmail } from '@/actions/email'
 import { Button } from '@/components/ui/button'
 import {
 	Field,
@@ -15,225 +16,214 @@ import {
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
-import { useSendMessage } from '@/mutations/send-message'
-import { type FormValues, formSchema } from '@/zod/schemas'
-
-const validSubjects = [
-	'inquiry',
-	'100-consultation',
-	'300-full-assistance',
-] as const
-type SubjectType = (typeof validSubjects)[number]
+import { type FormValues, formSchema, type SubjectType } from '@/zod/schemas'
 
 export function ContactForm({
-	subjectPromise,
+	initialSubject = 'inquiry',
 }: {
-	subjectPromise?: Promise<string>
+	initialSubject?: SubjectType
 }) {
-	const [defaultSubject, setDefaultSubject] = useState<SubjectType>('inquiry')
-
-	// Watch for subjectPromise changes and update defaultSubject
-	useEffect(() => {
-		if (!subjectPromise) return
-		let mounted = true
-		subjectPromise.then((subject) => {
-			if (!mounted) return
-			if (validSubjects.includes(subject as SubjectType)) {
-				setDefaultSubject(subject as SubjectType)
-			} else {
-				setDefaultSubject('inquiry')
-			}
-		})
-		return () => {
-			mounted = false
-		}
-	}, [subjectPromise])
+	const [isPending, startTransition] = useTransition()
 
 	const form = useForm<FormValues>({
 		resolver: zodResolver(formSchema),
 		defaultValues: {
 			name: '',
 			email: '',
-			subject: defaultSubject,
+			subject: initialSubject,
 			message: '',
 			hpot: '',
 		},
 	})
 
-	// Update form field if defaultSubject changes after mount
-	useEffect(() => {
-		form.setValue('subject', defaultSubject)
-	}, [defaultSubject, form])
-
-	const { mutate, isPending } = useSendMessage({
-		onSuccess: () => {
-			toast.success('Email sent')
-			form.reset()
-		},
-		onError: () => {
-			toast.error('Failed to send email')
-		},
-	})
+	const { errors } = form.formState
 
 	function onSubmit(data: FormValues) {
-		mutate(data)
+		startTransition(async () => {
+			try {
+				await sendEmail(data)
+				toast.success(
+					'Message sent! We will reply within 2–3 business days.',
+				)
+				form.reset({
+					name: '',
+					email: '',
+					subject: initialSubject,
+					message: '',
+					hpot: '',
+				})
+			} catch {
+				toast.error(
+					'Failed to send message. Please try again or email us directly.',
+				)
+			}
+		})
+	}
+
+	function handleReset() {
+		form.reset({
+			name: '',
+			email: '',
+			subject: initialSubject,
+			message: '',
+			hpot: '',
+		})
 	}
 
 	const baseInputStyles =
-		'w-full bg-slate-50 border border-slate-200 rounded-lg p-3 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all'
+		'w-full rounded-lg border border-slate-200 bg-slate-50 p-3 text-slate-900 transition-[border-color,box-shadow] focus:border-primary focus:ring-2 focus:ring-primary/20 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2'
 
 	return (
 		<form
 			className="max-w-4xl space-y-6"
+			noValidate
 			onSubmit={form.handleSubmit(onSubmit)}
 		>
-			<h2 className="font-semibold text-2xl">Reach Out</h2>
-			<p className="text-muted-foreground">
-				Send us a message so we can get you started
-			</p>
+			<div>
+				<h2 className="font-semibold text-2xl text-slate-900">
+					Reach Out
+				</h2>
+				<p className="mt-1 text-slate-600">
+					Send us a message so we can get you started
+				</p>
+			</div>
 
 			{/* Name */}
-			<Controller
-				control={form.control}
-				name="name"
-				render={({ field, fieldState }) => (
-					<Field
-						className="space-y-2"
-						data-invalid={fieldState.invalid}
-					>
-						<FieldLabel
-							className="block font-bold text-slate-500 text-sm uppercase tracking-wider"
-							htmlFor={field.name}
-						>
-							Full Name
-						</FieldLabel>
+			<Field className="space-y-2" data-invalid={Boolean(errors.name)}>
+				<FieldLabel
+					className="block font-bold text-slate-700 text-sm uppercase tracking-wider"
+					htmlFor="contact-name"
+				>
+					Full Name
+				</FieldLabel>
 
-						<Input
-							{...field}
-							aria-invalid={fieldState.invalid}
-							autoComplete="name"
-							className={baseInputStyles}
-							id={field.name}
-							placeholder="John Doe"
-						/>
+				<Input
+					{...form.register('name')}
+					aria-describedby={
+						errors.name ? 'contact-name-error' : undefined
+					}
+					aria-invalid={Boolean(errors.name)}
+					autoComplete="name"
+					className={baseInputStyles}
+					id="contact-name"
+					placeholder="John Doe"
+					type="text"
+				/>
 
-						{fieldState.invalid && (
-							<FieldError errors={[fieldState.error]} />
-						)}
-					</Field>
+				{errors.name && (
+					<FieldError
+						errors={[errors.name]}
+						id="contact-name-error"
+					/>
 				)}
-			/>
+			</Field>
 
 			{/* Email */}
-			<Controller
-				control={form.control}
-				name="email"
-				render={({ field, fieldState }) => (
-					<Field
-						className="space-y-2"
-						data-invalid={fieldState.invalid}
-					>
-						<FieldLabel
-							className="block font-bold text-slate-500 text-sm uppercase tracking-wider"
-							htmlFor={field.name}
-						>
-							Email Address
-						</FieldLabel>
+			<Field className="space-y-2" data-invalid={Boolean(errors.email)}>
+				<FieldLabel
+					className="block font-bold text-slate-700 text-sm uppercase tracking-wider"
+					htmlFor="contact-email"
+				>
+					Email Address
+				</FieldLabel>
 
-						<Input
-							{...field}
-							aria-invalid={fieldState.invalid}
-							autoComplete="email"
-							className={baseInputStyles}
-							id={field.name}
-							placeholder="you@example.com"
-						/>
+				<Input
+					{...form.register('email')}
+					aria-describedby={
+						errors.email ? 'contact-email-error' : undefined
+					}
+					aria-invalid={Boolean(errors.email)}
+					autoComplete="email"
+					className={baseInputStyles}
+					id="contact-email"
+					inputMode="email"
+					placeholder="you@example.com"
+					type="email"
+				/>
 
-						{fieldState.invalid && (
-							<FieldError errors={[fieldState.error]} />
-						)}
-					</Field>
+				{errors.email && (
+					<FieldError
+						errors={[errors.email]}
+						id="contact-email-error"
+					/>
 				)}
-			/>
+			</Field>
 
 			{/* Subject */}
-			<Controller
-				control={form.control}
-				name="subject"
-				render={({ field, fieldState }) => {
-					const id = 'form-contact-subject'
-					return (
-						<FieldGroup className="space-y-2">
-							<Field data-invalid={fieldState.invalid}>
-								<FieldLabel
-									className="block font-bold text-slate-500 text-sm uppercase tracking-wider"
-									htmlFor={id}
-								>
-									Subject
-								</FieldLabel>
+			<FieldGroup className="space-y-2">
+				<Field data-invalid={Boolean(errors.subject)}>
+					<FieldLabel
+						className="block font-bold text-slate-700 text-sm uppercase tracking-wider"
+						htmlFor="form-contact-subject"
+					>
+						Subject
+					</FieldLabel>
 
-								<NativeSelect
-									{...field}
-									aria-invalid={fieldState.invalid}
-									className="w-full appearance-none rounded-lg border border-slate-200 bg-slate-50 text-sm outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
-									id={id}
-									value={field.value || 'inquiry'}
-								>
-									<option value="inquiry">
-										General Inquiry
-									</option>
-									<option value="100-consultation">
-										$100 Consultation
-									</option>
-									<option value="300-full-assistance">
-										$300 Full Assistance
-									</option>
-								</NativeSelect>
+					<NativeSelect
+						{...form.register('subject')}
+						aria-describedby={
+							errors.subject ? 'contact-subject-error' : undefined
+						}
+						aria-invalid={Boolean(errors.subject)}
+						className="h-auto w-full appearance-none rounded-lg border border-slate-200 bg-slate-50 px-3 py-3 pr-10 text-slate-900 text-sm transition-[border-color,box-shadow] focus:border-primary focus:ring-2 focus:ring-primary/20 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+						id="form-contact-subject"
+					>
+						<option value="inquiry">General Inquiry</option>
+						<option value="100-consultation">
+							$100 Consultation
+						</option>
+						<option value="300-full-assistance">
+							$300 Full Assistance
+						</option>
+					</NativeSelect>
 
-								{fieldState.invalid && (
-									<FieldError errors={[fieldState.error]} />
-								)}
-							</Field>
-						</FieldGroup>
-					)
-				}}
-			/>
+					{errors.subject && (
+						<FieldError
+							errors={[errors.subject]}
+							id="contact-subject-error"
+						/>
+					)}
+				</Field>
+			</FieldGroup>
 
 			{/* Message */}
-			<Controller
-				control={form.control}
-				name="message"
-				render={({ field, fieldState }) => (
-					<Field
-						className="space-y-2"
-						data-invalid={fieldState.invalid}
-					>
-						<FieldLabel
-							className="block font-bold text-slate-500 text-sm uppercase tracking-wider"
-							htmlFor={field.name}
-						>
-							Your Message
-						</FieldLabel>
+			<Field className="space-y-2" data-invalid={Boolean(errors.message)}>
+				<FieldLabel
+					className="block font-bold text-slate-700 text-sm uppercase tracking-wider"
+					htmlFor="contact-message"
+				>
+					Your Message
+				</FieldLabel>
 
-						<Textarea
-							{...field}
-							aria-invalid={fieldState.invalid}
-							className={baseInputStyles}
-							id={field.name}
-							placeholder="Describe what you need done..."
-							rows={5}
-						/>
+				<Textarea
+					{...form.register('message')}
+					aria-describedby={
+						errors.message
+							? 'contact-message-description contact-message-error'
+							: 'contact-message-description'
+					}
+					aria-invalid={Boolean(errors.message)}
+					className={baseInputStyles}
+					id="contact-message"
+					maxLength={500}
+					placeholder="Describe what you need help with..."
+					rows={5}
+				/>
 
-						<FieldDescription className="text-muted-foreground text-sm">
-							Include as much detail as possible.
-						</FieldDescription>
+				<FieldDescription
+					className="text-slate-600 text-sm"
+					id="contact-message-description"
+				>
+					Include as much detail as possible (up to 500 characters).
+				</FieldDescription>
 
-						{fieldState.invalid && (
-							<FieldError errors={[fieldState.error]} />
-						)}
-					</Field>
+				{errors.message && (
+					<FieldError
+						errors={[errors.message]}
+						id="contact-message-error"
+					/>
 				)}
-			/>
+			</Field>
 
 			{/* Honeypot: hidden from people and screen readers, left empty */}
 			<div aria-hidden="true" className="sr-only">
@@ -245,17 +235,21 @@ export function ContactForm({
 				/>
 			</div>
 
-			<div className="flex space-x-4">
+			<div className="flex gap-4">
 				<Button
-					className="flex-1"
-					onClick={() => form.reset()}
+					className="min-h-11 flex-1"
+					onClick={handleReset}
 					type="button"
 					variant="outline"
 				>
 					Reset
 				</Button>
 
-				<Button className="flex-1" disabled={isPending} type="submit">
+				<Button
+					className="min-h-11 flex-1"
+					disabled={isPending}
+					type="submit"
+				>
 					{isPending ? 'Sending…' : 'Submit'}
 				</Button>
 			</div>
